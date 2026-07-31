@@ -44,38 +44,14 @@
 -- ===========================================================================
 
 -- VARIANT A -- console-wizard pipe (destination database nyc_tlc_data). Default.
-CREATE MATERIALIZED VIEW IF NOT EXISTS nyc_tlc_data.realtime_trips_to_taxi_trips_mv
-TO nyc_tlc_data.taxi_trips
-AS
-SELECT
-  car_type,
-  CAST(vendor_id AS UInt16) AS vendor_id,
-  -- ClickPipes delivers Postgres timestamptz as DateTime64; cast to the UTC
-  -- DateTime used by taxi_trips.
-  CAST(pickup_datetime AS DateTime('UTC')) AS pickup_datetime,
-  CAST(dropoff_datetime AS DateTime('UTC')) AS dropoff_datetime,
-  CAST(pickup_location_id AS UInt16) AS pickup_location_id,
-  CAST(dropoff_location_id AS UInt16) AS dropoff_location_id,
-  CAST(passenger_count AS UInt16) AS passenger_count,
-  trip_distance AS trip_distance,
-  CAST(payment_type AS UInt16) AS payment_type,
-  fare_amount AS fare_amount,
-  tip_amount AS tip_amount,
-  total_amount AS total_amount,
-  'realtime_cdc' AS filename
-FROM nyc_tlc_data.realtime_trips
-WHERE _peerdb_is_deleted = 0;
-
--- VARIANT B -- CLI-created pipe (destination lands in the `default` database).
--- Comment out VARIANT A above and uncomment this if you created the pipe with
--- clickhousectl. It is identical except for the FROM table.
---
 -- CREATE MATERIALIZED VIEW IF NOT EXISTS nyc_tlc_data.realtime_trips_to_taxi_trips_mv
 -- TO nyc_tlc_data.taxi_trips
 -- AS
 -- SELECT
 --   car_type,
 --   CAST(vendor_id AS UInt16) AS vendor_id,
+--   -- ClickPipes delivers Postgres timestamptz as DateTime64; cast to the UTC
+--   -- DateTime used by taxi_trips.
 --   CAST(pickup_datetime AS DateTime('UTC')) AS pickup_datetime,
 --   CAST(dropoff_datetime AS DateTime('UTC')) AS dropoff_datetime,
 --   CAST(pickup_location_id AS UInt16) AS pickup_location_id,
@@ -87,5 +63,29 @@ WHERE _peerdb_is_deleted = 0;
 --   tip_amount AS tip_amount,
 --   total_amount AS total_amount,
 --   'realtime_cdc' AS filename
--- FROM default.realtime_trips
+-- FROM nyc_tlc_data.realtime_trips
 -- WHERE _peerdb_is_deleted = 0;
+
+-- VARIANT B -- CLI-created pipe (destination lands in the `default` database).
+-- Comment out VARIANT A above and uncomment this if you created the pipe with
+-- clickhousectl. It is identical except for the FROM table.
+--
+CREATE MATERIALIZED VIEW IF NOT EXISTS nyc_tlc_data.realtime_trips_to_taxi_trips_mv
+TO nyc_tlc_data.taxi_trips
+AS
+SELECT
+  car_type,
+  CAST(vendor_id AS UInt16) AS vendor_id,
+  CAST(pickup_datetime AS DateTime('UTC')) AS pickup_datetime,
+  CAST(dropoff_datetime AS DateTime('UTC')) AS dropoff_datetime,
+  CAST(pickup_location_id AS UInt16) AS pickup_location_id,
+  CAST(dropoff_location_id AS UInt16) AS dropoff_location_id,
+  CAST(passenger_count AS UInt16) AS passenger_count,
+  trip_distance AS trip_distance,
+  CAST(payment_type AS UInt16) AS payment_type,
+  fare_amount AS fare_amount,
+  tip_amount AS tip_amount,
+  total_amount AS total_amount,
+  'realtime_cdc' AS filename
+FROM default.realtime_trips
+WHERE _peerdb_is_deleted = 0;
